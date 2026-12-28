@@ -71,14 +71,14 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;bo
 #list p{margin:0;font-size:15px}
 #list .do{display:flex;gap:4px;margin-left:-10px}#list .do button,#more{background:none;font-size:15px;font-weight:500;padding:0 10px;text-decoration:underline;text-underline-offset:3px}
 #where{font-size:14px;margin:14px 2px 0}
-#off{font-size:14px;margin:4px 2px 0}#inst{width:100%;margin-top:10px;background:#141414;color:#fff;font-weight:700}
+#off,#ver{font-size:14px;margin:4px 2px 0}#inst{width:100%;margin-top:10px;background:#141414;color:#fff;font-weight:700}
 #bk{display:flex;gap:10px;margin-top:10px}#bk button{flex:1;background:var(--tile);font-weight:700}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:#141414;color:#fff;border:1px solid #666;border-radius:12px;padding:4px 8px 4px 18px;display:flex;gap:8px;align-items:center;min-height:52px}
 #toast button{background:none;color:var(--pop);font-weight:700;padding:0 12px}
 </style>
 <section id="hist"><h2 id="ht">Saved averages</h2>
 <div id="pbs"><div>Best average<b id="ba">–</b></div><div>Best single<b id="bs">–</b></div></div>
-<ul id="list"></ul><button id="more" hidden>Show all</button><p id="where"></p><p id="off"></p><button id="inst" hidden>Install on this device</button><div id="bk"><button id="out">Save backup</button><button id="in">Restore backup</button><input type="file" id="file" accept=".json,application/json,text/plain" hidden></div></section>
+<ul id="list"></ul><button id="more" hidden>Show all</button><p id="where"></p><p id="off"></p><p id="ver">Version 3</p><button id="inst" hidden>Install on this device</button><div id="bk"><button id="out">Save backup</button><button id="in">Restore backup</button><input type="file" id="file" accept=".json,application/json,text/plain" hidden></div></section>
 </main>
 <style>
 #jd{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#141414;color:#fff;user-select:none;-webkit-user-select:none}
@@ -95,22 +95,21 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;bo
 #js select{height:46px;border-radius:10px;border:2px solid #666;background:#2a2a2d;color:#fff;padding:0 8px;font-size:16px;width:100%}
 #jq{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center}#jq p{margin:0}#jq #ji{font-size:22px;font-weight:700}#jq label{font-size:16px;margin-top:22px}
 #jq input{width:100%;height:110px;border:3px solid #666;border-radius:16px;background:#2a2a2d;color:var(--pop);text-align:center;font-size:clamp(56px,17vw,96px);font-weight:800;padding:0;user-select:text;-webkit-user-select:text}#jq input::placeholder{color:#55555a}#jd #jok:disabled{opacity:.35}
-#jt{grid-column:1/-1}#lv{grid-column:1/-1;font-size:15px}#lv i{display:block;height:10px;border-radius:5px;background:#3a3a3d;margin-top:6px;overflow:hidden}#lv i b{display:block;height:100%;width:0;background:#ffd21f}#lv i b.on{background:#58d18f}
+#jt,#jd #vg{grid-column:1/-1}#jd #vg{background:#ffd21f;color:#141414;border-color:#ffd21f}#lv{grid-column:1/-1;font-size:15px}#lv i{display:block;height:10px;border-radius:5px;background:#3a3a3d;margin-top:6px;overflow:hidden}#lv i b{display:block;height:100%;width:0;background:#ffd21f}#lv i b.on{background:#58d18f}
 </style>
 <dialog id="jd" aria-label="Judge"><header><b id="jw"></b><button id="jx">Close</button></header>
 <button id="pad"><span id="jn"></span><span id="jm" aria-live="polite"></span><span id="jh"></span></button>
 <div id="jq" hidden><p id="ji" aria-live="polite"></p><p id="jc"></p><label id="jl" for="je"></label><input id="je" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0.00"></div>
 <div id="jb" hidden><button id="jok">OK, next solve</button><button id="jp">+2</button><button id="jf">DNF</button><button id="jr">Redo</button></div>
-<div id="js"><label id="l1" for="cv">Voice control<select id="cv"><option value="all">On: start and end</option><option value="off">Off, tap only</option></select></label>
-<label id="l2" for="cs">Listening<select id="cs"><option value="10">Quiet voice</option><option value="15">Normal</option><option value="22">Noisy room</option></select></label>
-<div id="lv"><span id="lt"></span><i><b id="lb"></b></i></div><button id="jt">Test the judge's voice</button></div>
+<div id="js"><label id="l1" for="cv" style="grid-column:1/-1">Voice control<select id="cv"><option value="all">On: say "Ready" and "Stop"</option><option value="off">Off, tap only</option></select></label>
+<div id="lv"><span id="lt"></span><i><b id="lb"></b></i></div><button id="vg" hidden>Download voice control (47 MB)</button><button id="jt">Test the judge's voice</button></div>
 </dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="tu">Undo</button></div>
 <script>
 {
 const $=i=>document.getElementById(i),NAMES={333:'3x3',222:'2x2',pyram:'Pyraminx'},KEY='cube-ao5-v1';
 const blank=()=>({t:['','','','',''],p:[0,0,0,0,0]});
-let S={ev:'333',draft:{333:blank(),222:blank(),pyram:blank()},log:[],cfg:{voice:'all',sens:'15'}},all=false,undo=null,timer;
+let S={ev:'333',draft:{333:blank(),222:blank(),pyram:blank()},log:[],cfg:{voice:'all'}},all=false,undo=null,timer;
 const load=o=>{if(o&&o.draft&&NAMES[o.ev])S={ev:o.ev,draft:{...S.draft,...o.draft},log:Array.isArray(o.log)?o.log:[],cfg:{...S.cfg,...o.cfg}};if(S.cfg.voice!=='off')S.cfg.voice='all'};
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const keep=()=>{let ok=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ok=false}$('where').textContent=ok?'Saved on this device, in this browser. Save a backup now and then to be safe.':'This browser is not keeping your times. Save a backup before you close the page.'};
@@ -155,7 +154,7 @@ const hist=()=>{const L=S.log.filter(s=>s.ev===S.ev&&!s.del).sort((a,b)=>b.at-a.
   $('more').hidden=all||L.length<=20};
 const line=s=>{const v=vals(s),r=calc(v);return v.map((x,i)=>{const z=fmt(x)+(s.p[i]>0?'+':'');return i===r.lo||i===r.hi?'('+z+')':z}).join('  ')};
 const show=()=>{fill();hist()};
-const toast=(m,u)=>{clearTimeout(timer);$('tt').textContent=m;undo=u;$('tu').hidden=!u;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,6000)};
+const toast=(m,u,b)=>{$('tu').textContent=b||'Undo';clearTimeout(timer);$('tt').textContent=m;undo=u;$('tu').hidden=!u;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,b?20000:6000)};
 
 const put=s=>{s.up=Date.now();const i=S.log.findIndex(x=>x.id===s.id);i<0?S.log.push(s):S.log[i]=s;keep()};
 
@@ -194,52 +193,79 @@ const audio=()=>{const A=window.AudioContext||window.webkitAudioContext;if(!A)re
   ac.decodeAudioData(u.buffer,x=>snd[k]=x,()=>{})}}ac.resume()};
 let playing=null;
 const hush=()=>{if(playing){try{playing.stop()}catch(e){}playing=null}};
-const call=k=>{if(!ac)return;hush();const b=snd[k];if(b){const n=ac.createBufferSource();n.buffer=b;n.connect(ac.destination);n.start();playing=n;mute(b.duration*1000+200)}
-  else{const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start();o.stop(ac.currentTime+.3);mute(500)}};
-const mute=ms=>{if(ear){ear.mute=performance.now()+ms;ear.on=0}};
+const call=k=>{if(ear)ear.called=performance.now();if(!ac)return;hush();const b=snd[k];if(b){const n=ac.createBufferSource();n.buffer=b;n.connect(ac.destination);n.start();playing=n}
+  else{const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}};
 
-// The ear hears any steady voice-like sound, not words. Clicks from the cube are too short to count.
-const listen=async()=>{if(S.cfg.voice==='off'||ear)return;
+// ---- Voice: recognises the words on the phone itself. No sound is recorded or sent anywhere ----
+const VBASE=new URL('voice/',location.href).href,VFILES=[['vosk.js',5804767],['en-us.tar.gz',41184862]],VCACHE='voice-cubing-1';
+// Ordinary words listed beside the commands, so that sound-alikes are not mistaken for them.
+const WORDS='ready stop red read bread steady already reading really radio daddy study shop top step steps start started stopped stuff spot store tap up drop it a the eight twelve fifteen seventeen seconds plus two go okay yes no'.split(' ');
+const STOPS=['stop','stopped','step','spot','stuff','top']; // in a noisy room "stop" is often heard as one of these
+let brain=null,loading=null,vs='';
+const script=u=>new Promise((y,n)=>{const e=document.createElement('script');e.src=u;e.onload=y;e.onerror=()=>n(Error('script'));document.head.append(e)});
+const think=()=>loading||(loading=(async()=>{vs='load';draw();
+  if(!window.Vosk)await script(VBASE+'vosk.js');
+  const m=new Vosk.Model(VBASE+'en-us.tar.gz',-1);
+  await new Promise((y,n)=>{m.on('load',e=>e.result?y():n(Error('model')));m.on('error',e=>n(Error(e.error)))});
+  brain=m;vs='ok';draw()})().catch(e=>{loading=null;vs='bad';draw();throw e}));
+const fetchVoice=async()=>{vs='get';draw();const all=VFILES.reduce((a,f)=>a+f[1],0);let got=0;
+  try{const c=await caches.open(VCACHE);
+    for(const [f,size] of VFILES){const u=VBASE+f;if(await c.match(u)){got+=size;continue}
+      const q=await fetch(u);if(!q.ok)throw Error(q.status);const rd=q.body.getReader(),parts=[];
+      for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('lt').textContent='Downloading voice control: '+Math.min(99,Math.round(got/all*100))+'%';$('lb').style.width=got/all*100+'%'}
+      await c.put(u,new Response(new Blob(parts),{headers:{'Content-Type':q.headers.get('Content-Type')||'application/octet-stream'}}))}
+    await think();S.cfg.vm=1;keep();await c.delete(VBASE+'en-us.tar.gz'); // the recogniser keeps its own unpacked copy
+    listen()}
+  catch(e){vs='fail';draw()}};
+const listen=async()=>{if(S.cfg.voice==='off'||ear||!S.cfg.vm)return draw();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!ac){mic='none';return draw()}
+  try{await think()}catch(e){return}
+  if(J.st==='off'||S.cfg.voice==='off'||ear||mic==='ask')return;
   mic='ask';draw();
-  try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}});
-    if(J.st==='off'||S.cfg.voice==='off'||ear){s.getTracks().forEach(t=>t.stop());return}
-    const src=ac.createMediaStreamSource(s),lo=ac.createBiquadFilter(),hi=ac.createBiquadFilter(),an=ac.createAnalyser();
-    hi.type='highpass';hi.frequency.value=150;lo.type='lowpass';lo.frequency.value=3000;an.fftSize=1024;src.connect(hi).connect(lo).connect(an);
-    ear={s,src,an,buf:new Float32Array(1024),fl:-55,on:0,last:0,free:true,mute:performance.now()+700,born:performance.now()};ear.id=setInterval(hear,20);mic='on'}
-  catch(e){mic=e&&e.name==='NotFoundError'?'none':'no'}draw()};
-const deaf=()=>{if(ear){clearInterval(ear.id);ear.s.getTracks().forEach(t=>t.stop());ear.src.disconnect();ear=null}mic=''};
-const hear=()=>{const e=ear,now=performance.now();if(!e)return;e.an.getFloatTimeDomainData(e.buf);let q=0;for(const x of e.buf)q+=x*x;
-  const db=Math.max(-90,10*Math.log10(q/e.buf.length+1e-9)),need=Math.max(e.fl+ +S.cfg.sens,-52),loud=db>need;
-  if(!loud||now-e.born<600)e.fl+=(db-e.fl)*(db<e.fl?.1:.04);else e.fl+=(db-e.fl)*.002;
-  $('lb').style.width=Math.max(0,Math.min(100,(db-e.fl)/40*100))+'%';$('lb').className=loud?'on':'';
-  if(now<e.mute){e.on=0;return}
-  if(loud){e.last=now;if(!e.on)e.on=now}else if(now-e.last>90){e.on=0;e.free=true}
-  if(e.on&&e.free&&now-e.on>=160){const t=e.on;e.free=false;e.on=0;if(J.st==='idle')inspect();else if(J.st==='insp')end(t)}};
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(J.st==='off'||S.cfg.voice==='off'){s.getTracks().forEach(t=>t.stop());mic='';return}
+    const src=ac.createMediaStreamSource(s),sp=ac.createScriptProcessor(4096,1,1),quiet=ac.createGain(),rec=new brain.KaldiRecognizer(ac.sampleRate,JSON.stringify([...WORDS,'[unk]']));
+    quiet.gain.value=0;rec.setWords(true);const e=ear={s,src,sp,rec,fed:0,base:Infinity,pend:0,called:0};
+    // e.base ties the recogniser's own clock to the page's clock, so the moment a word was said is known
+    sp.onaudioprocess=v=>{const x=v.inputBuffer.getChannelData(0);rec.acceptWaveformFloat(x,ac.sampleRate);e.fed+=x.length;e.base=Math.min(e.base,performance.now()-e.fed/ac.sampleRate*1000);
+      if(J.st==='idle'){let q=0;for(const a of x)q+=a*a;const l=Math.max(0,Math.min(1,(10*Math.log10(q/x.length+1e-9)+65)/50));$('lb').style.width=l*100+'%';$('lb').className=l>.35?'on':''}};
+    rec.on('partialresult',m=>{const w=m.result.partial.split(' ').pop();if(!STOPS.includes(w))e.pend=0;else if(!e.pend)e.pend=performance.now()});
+    rec.on('result',m=>{e.pend=0;if(ear===e&&m.result.text)heard(m.result.result||[],e)});
+    src.connect(sp);sp.connect(quiet).connect(ac.destination);mic='on'}
+  catch(x){mic=x&&x.name==='NotFoundError'?'none':'no'}draw()};
+const deaf=()=>{if(ear){const e=ear;ear=null;e.sp.onaudioprocess=null;e.s.getTracks().forEach(t=>t.stop());e.src.disconnect();e.sp.disconnect();e.rec.remove()}mic=''};
+// Acts only on a command said by itself. While the judge is talking over it, the last word is enough.
+const heard=(ws,e)=>{const w=ws.map(x=>x.word),last=ws[ws.length-1],n=performance.now();if(!last)return;
+  if(J.st==='idle'){if(w.length===1&&w[0]==='ready'&&n-J.at>900)return inspect(Math.max(J.at,Math.min(n,e.base+last.end*1000)));
+    const t=w.filter(x=>x!=='[unk]').join(' ');if(t)$('lt').textContent='Heard "'+t+'". Say "Ready" by itself to start.'}
+  else if(J.st==='insp'&&STOPS.includes(last.word)){const t=e.base+last.start*1000;
+    if(t>J.t0+300&&(w.length===1||e.called&&e.called>e.base+ws[0].start*1000-2500))end(Math.min(n,t))}};
 
 const next=()=>{J.i=dv().indexOf(null);if(J.i<0){const a=calc(dv()).avg;shut();fill();return toast('All five done. Average '+fmt(a))}
-  J.st='idle';J.pen=J.ex=0;J.dnf=J.over=false;J.d=$('je').value='';mute(900);draw()};
-const inspect=()=>{J.st='insp';J.t0=performance.now();J.said=0;mute(700);draw()};
+  J.st='idle';J.pen=J.ex=0;J.dnf=J.over=false;J.d=$('je').value='';draw()};
+const inspect=t=>{J.st='insp';J.t0=t||performance.now();J.said=0;draw()};
 const end=t=>{const e=t-J.t0;if(e>=17000)return over();J.len=e;J.pen=e>=15000?2:0;J.st='done';J.at=performance.now();hush();draw()};
 const over=()=>{J.st='done';J.dnf=J.over=true;J.at=performance.now();call(17);draw()};
 const CALL=[8,12,15];
 const run=()=>{if(J.st!=='insp')return;const n=performance.now(),e=n-J.t0;$('jn').textContent=Math.floor(e/1000);
-  if(ear&&ear.on&&ear.free&&n-ear.on<160)return; // someone has just begun to speak: hear them out before calling
+  if(ear&&ear.pend&&n-ear.pend<1200)return; // "stop" seems to have been said: wait for the recogniser to be sure before calling
   if(e>=17000)return over();const c=CALL[J.said];if(c&&e>=c*1000){J.said++;call(c);draw()}};
 const draw=()=>{const s=J.st,off=S.cfg.voice==='off',on=mic==='on';if(s==='off')return;
   $('jw').textContent=NAMES[S.ev]+', solve '+(J.i+1)+' of 5';$('jx').textContent=s==='insp'?'Cancel':'Close';
   $('pad').style.display=s==='done'?'none':'';$('jq').hidden=$('jb').hidden=s!=='done';$('js').style.display=s==='idle'?'':'none';
   $('jd').dataset.c=s==='insp'&&J.said?CALL[J.said-1]:'';$('jn').style.fontSize=s==='idle'?'clamp(64px,20vw,150px)':'';
-  if(s==='idle'){$('jn').textContent='Ready?';$('jm').textContent=(on?'Say "ready", or tap':'Tap')+' to start inspection';$('jh').textContent=''}
-  if(s==='insp'){$('jm').textContent=J.said===3?'+2 penalty if you start now':'Inspection';$('jh').textContent=(on?'Say "go", or tap':'Tap')+' to end inspection and start solving'}
+  if(s==='idle'){$('jn').textContent='Ready?';$('jm').textContent=(on?'Say "Ready", or tap':'Tap')+' to start inspection';$('jh').textContent=''}
+  if(s==='insp'){$('jm').textContent=J.said===3?'+2 penalty if you start now':'Inspection';$('jh').textContent=(on?'Say "Stop", or tap':'Tap')+' to end inspection and start solving'}
   if(s==='done'){const add=J.pen+J.ex,cs=toCs(J.d),last=dv().filter(x=>x===null).length<2;
     $('ji').textContent=J.over?'DNF: inspection went past 17 seconds':'Inspection '+(Math.floor(J.len/100)/10).toFixed(1)+' seconds'+(J.pen?': +2 penalty':', no penalty');
     $('jc').textContent=J.over?'':J.dnf?'Did not finish':add&&cs?'Counts as '+fmt(cs+add*100):add?'+'+add+' will be added to the time':'';
     $('jl').textContent='Solve, then type the time';$('jl').hidden=$('je').hidden=J.dnf;$('jp').hidden=$('jf').hidden=J.over;
     $('jok').textContent=last?'OK, finish':'OK, next solve';$('jok').disabled=!J.dnf&&!cs;
     $('jp').setAttribute('aria-pressed',J.ex>0);$('jf').setAttribute('aria-pressed',J.dnf)}
-  $('l2').hidden=$('lv').hidden=off;$('cv').value=off?'off':'all';$('cs').value=S.cfg.sens;
-  $('lt').textContent=on?'Listening. The bar turns green when it hears you.':mic==='ask'?'Tap Allow if you are asked for the microphone.':mic==='no'?'The microphone is blocked. Allow it for this page in your browser settings, or tap instead.':'This browser or app gives no microphone access, so tap instead.'};
+  const need=!S.cfg.vm&&vs!=='get'&&vs!=='load';
+  $('lv').hidden=off;$('vg').hidden=off||!need;$('cv').value=off?'off':'all';if(!on&&vs!=='get')$('lb').style.width='0';
+  if(vs!=='get')$('lt').textContent=vs==='fail'?'The download did not finish. Check the internet and try again.':need?'Voice control needs one download, best on Wi-Fi. After that it works offline.':vs==='load'?'Getting voice control ready. You can tap meanwhile.':
+    vs==='bad'?'Voice control could not start. Close the app, connect to the internet and open it again.':on?'Listening for "Ready".':mic==='ask'?'Tap Allow if you are asked for the microphone.':mic==='no'?'The microphone is blocked. Allow it for this page in your browser settings, or tap instead.':mic==='none'?'This browser or app gives no microphone access, so tap instead.':''};
 const shut=()=>{J.st='off';hush();deaf();clearInterval(tick);if(lock){lock.release().catch(()=>{});lock=null}if($('jd').open)$('jd').close();show()};
 $('judge').onclick=async()=>{audio();$('toast').hidden=true;$('jd').showModal();next();$('pad').focus();clearInterval(tick);tick=setInterval(run,33);listen();
   try{const l=await navigator.wakeLock.request('screen');if(J.st==='off')l.release();else lock=l}catch(e){}};
@@ -258,12 +284,14 @@ $('jf').onclick=()=>{if(late()){J.dnf=!J.dnf;draw()}};
 $('jr').onclick=()=>{if(late()){J.at=performance.now();next()}};
 $('jt').onclick=()=>call(8);
 $('cv').onchange=e=>{S.cfg.voice=e.target.value;keep();if(S.cfg.voice==='off')deaf();else listen();draw()};
-$('cs').onchange=e=>{S.cfg.sens=e.target.value;keep()};
+$('vg').onclick=fetchVoice;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&J.st==='insp'){hush();next()}});
 show();keep();
 // Offline copy and installing
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('off').textContent='Ready to use without internet.').catch(()=>$('off').textContent='The offline copy could not be saved. Open this page once with internet.');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='updated'&&J.st==='off')toast('A new version is ready',()=>location.reload(),'Update')});
+if(S.cfg.vm&&S.cfg.voice!=='off')setTimeout(()=>think().catch(()=>{}),1500);
 let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});
 $('inst').onclick=()=>{if(ask){ask.prompt();ask=null;$('inst').hidden=true}};
 addEventListener('appinstalled',()=>$('inst').hidden=true);
