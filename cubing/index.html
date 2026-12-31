@@ -87,7 +87,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;bo
 <button id="sadd">Add a single</button>
 <form id="sf" hidden><label for="st">Time<input id="st" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0.00"></label><label for="sw">Date<input id="sw" type="date"></label><button type="button" id="sno">Cancel</button><button id="ssave">Save single</button></form>
 <details id="sd" hidden><summary id="ss"></summary><ul id="sl"></ul></details>
-<ul id="list"></ul><button id="more" hidden>Show all</button><p id="where"></p><p id="off"></p><p id="ver">Version 4</p><button id="inst" hidden>Install on this device</button><div id="bk"><button id="out">Save backup</button><button id="in">Restore backup</button><input type="file" id="file" accept=".json,application/json,text/plain" hidden></div></section>
+<ul id="list"></ul><button id="more" hidden>Show all</button><p id="where"></p><p id="off"></p><p id="ver">Version 5</p><button id="inst" hidden>Install on this device</button><div id="bk"><button id="out">Save backup</button><button id="in">Restore backup</button><input type="file" id="file" accept=".json,application/json,text/plain" hidden></div></section>
 </main>
 <style>
 #jd{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#141414;color:#fff;user-select:none;-webkit-user-select:none}
@@ -98,6 +98,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;bo
 #jd #pad{flex:1;border:0;touch-action:none;-webkit-touch-callout:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0}
 #jn{font-size:clamp(88px,30vw,230px);line-height:1;font-weight:800;letter-spacing:-.03em}
 #jm{font-size:22px;line-height:1.25;font-weight:700;text-align:center;max-width:22em}#jh{font-size:16px;font-weight:400;text-align:center;max-width:26em}
+#jd{overflow-y:auto}#jd>*{flex-shrink:0}#jd #pad{min-height:160px}#sc .tip{font-family:ui-monospace,'Roboto Mono',Menlo,Consolas,monospace}#sc{background:#2a2a2d;border-radius:14px;padding:8px 14px 12px}#sc>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#jd #sn{border:0;padding:0;font-size:15px;text-decoration:underline;text-underline-offset:3px}#sc p{margin:0 0 6px;font-size:23px;line-height:1.4;font-weight:700;color:var(--pop);display:flex;flex-wrap:wrap;gap:0 12px}#sc small{display:block;font-size:14px;line-height:1.35;color:#cfcfcf}
 #jb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#jb button{min-height:58px}#jd #jok{grid-column:1/-1;background:#fff;color:#141414;border-color:#fff;font-size:19px}
 #jb button[aria-pressed=true]{background:#c4162a;border-color:#c4162a;color:#fff}
 #js{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:15px}#js label{display:grid;gap:4px}#js [hidden]{display:none}
@@ -107,6 +109,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;bo
 #jd #vg{grid-column:1/-1}#jt{align-self:end;min-height:46px}#jd #vg{background:#ffd21f;color:#141414;border-color:#ffd21f}#lv{grid-column:1/-1;font-size:15px}#lv i{display:block;height:10px;border-radius:5px;background:#3a3a3d;margin-top:6px;overflow:hidden}#lv i b{display:block;height:100%;width:0;background:#ffd21f}#lv i b.on{background:#58d18f}
 </style>
 <dialog id="jd" aria-label="Judge"><header><b id="jw"></b><button id="jx">Close</button></header>
+<div id="sc"><div><b>Scramble</b><button id="sn">New scramble</button></div><p id="sm"></p><small id="sh"></small></div>
 <button id="pad"><span id="jn"></span><span id="jm" aria-live="polite"></span><span id="jh"></span></button>
 <div id="jq" hidden><p id="ji" aria-live="polite"></p><p id="jc"></p><label id="jl" for="je"></label><input id="je" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0.00"></div>
 <div id="jb" hidden><button id="jok">OK, next solve</button><button id="jp">+2</button><button id="jf">DNF</button><button id="jr">Redo</button></div>
@@ -274,8 +277,23 @@ const heard=(ws,e)=>{const w=ws.map(x=>x.word),last=ws[ws.length-1],n=performanc
   else if(J.st==='insp'&&STOPS.includes(last.word)){const t=e.base+last.start*1000;
     if(t>J.t0+300&&(w.length===1||e.called&&e.called>e.base+ws[0].start*1000-2500))end(Math.min(n,t))}};
 
+// ---- Scrambles: random moves in standard notation, never two in a row that undo or merge ----
+const any=a=>a[Math.floor(Math.random()*a.length)];
+const SCR={
+  333:{n:20,m:['U','D','R','L','F','B'],t:['',"'",'2'],h:"White on top, green facing you. ' means anticlockwise, 2 means a half turn."},
+  222:{n:11,m:['U','R','F'],t:['',"'",'2'],h:"Hold it any way and keep it that way. ' means anticlockwise, 2 means a half turn."},
+  pyram:{n:10,m:['U','L','R','B'],t:['',"'"],h:"Point up, flat side facing you. ' means anticlockwise. Small letters turn only the tip."}};
+const AXIS={U:0,D:0,R:1,L:1,F:2,B:2};
+const scramble=ev=>{const c=SCR[ev],o=[];
+  while(o.length<c.n){const f=any(c.m),a=o[o.length-1],b=o[o.length-2];
+    if(a&&a[0]===f||ev==='333'&&b&&b[0]===f&&AXIS[a[0]]===AXIS[f])continue; // R R, or R L R
+    o.push(f+any(c.t))}
+  if(ev==='pyram')for(const t of ['u','l','r','b']){const k=any([null,'',"'"]);if(k!==null)o.push(t+k)}
+  return o};
+const reScramble=()=>{J.sev=S.ev;J.sc=scramble(S.ev);$('sm').replaceChildren(...J.sc.map(m=>{const e=document.createElement('span');e.textContent=m;if(m[0]>'Z')e.className='tip';return e}));$('sh').textContent=SCR[S.ev].h};
+
 const next=()=>{J.i=dv().indexOf(null);if(J.i<0){const a=calc(dv()).avg;shut();fill();return toast('All five done. Average '+fmt(a))}
-  J.st='idle';J.pen=J.ex=0;J.dnf=J.over=false;J.d=$('je').value='';draw()};
+  if(!J.sc||J.sev!==S.ev)reScramble();J.st='idle';J.pen=J.ex=0;J.dnf=J.over=false;J.d=$('je').value='';draw()};
 const inspect=t=>{J.st='insp';J.t0=t||performance.now();J.said=0;draw()};
 const end=t=>{const e=t-J.t0;if(e>=17000)return over();J.len=e;J.pen=e>=15000?2:0;J.st='done';J.at=performance.now();hush();draw()};
 const over=()=>{J.st='done';J.dnf=J.over=true;J.at=performance.now();call(17);draw()};
@@ -285,7 +303,7 @@ const run=()=>{if(J.st!=='insp')return;const n=performance.now(),e=n-J.t0;$('jn'
   if(e>=17000)return over();const c=CALL[J.said];if(c&&e>=c*1000){J.said++;call(c);draw()}};
 const draw=()=>{const s=J.st,off=S.cfg.voice==='off',on=mic==='on';if(s==='off')return;
   $('jw').textContent=NAMES[S.ev]+', solve '+(J.i+1)+' of 5';$('jx').textContent=s==='insp'?'Cancel':'Close';
-  $('pad').style.display=s==='done'?'none':'';$('jq').hidden=$('jb').hidden=s!=='done';$('js').style.display=s==='idle'?'':'none';
+  $('pad').style.display=s==='done'?'none':'';$('jq').hidden=$('jb').hidden=s!=='done';$('js').style.display=$('sc').style.display=s==='idle'?'':'none';
   $('jd').dataset.c=s==='insp'&&J.said?CALL[J.said-1]:'';$('jn').style.fontSize=s==='idle'?'clamp(64px,20vw,150px)':'';
   if(s==='idle'){$('jn').textContent='Ready?';$('jm').textContent=(on?'Say "Ready", or tap':'Tap')+' to start inspection';$('jh').textContent=''}
   if(s==='insp'){$('jm').textContent=J.said===3?'+2 penalty if you start now':'Inspection';$('jh').textContent=(on?'Say "Stop", or tap':'Tap')+' to end inspection and start solving'}
@@ -311,10 +329,11 @@ $('pad').addEventListener('pointerdown',e=>{if(e.button===0){e.preventDefault();
 $('pad').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)press()}});
 $('je').addEventListener('input',e=>{J.d=String(+e.target.value.replace(/\D/g,'').slice(0,7)||'').slice(0,6);e.target.value=mask(J.d);e.target.setSelectionRange(99,99);draw()});
 $('je').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();if(!$('jok').disabled)$('jok').click()}});
-$('jok').onclick=()=>{if(!late())return;const d=D(),cs=toCs(J.d);d.t[J.i]=cs?toDigits(cs):'';d.p[J.i]=J.dnf?-1:J.pen+J.ex;J.at=performance.now();keep();fill();next();if(J.st==='idle')$('pad').focus()};
+$('jok').onclick=()=>{if(!late())return;const d=D(),cs=toCs(J.d);d.t[J.i]=cs?toDigits(cs):'';d.p[J.i]=J.dnf?-1:J.pen+J.ex;J.sc=null;J.at=performance.now();keep();fill();next();if(J.st==='idle')$('pad').focus()};
 $('jp').onclick=()=>{if(late()){J.ex=J.ex?0:2;J.dnf=false;draw()}};
 $('jf').onclick=()=>{if(late()){J.dnf=!J.dnf;draw()}};
-$('jr').onclick=()=>{if(late()){J.at=performance.now();next()}};
+$('sn').onclick=reScramble;
+$('jr').onclick=()=>{if(late()){J.sc=null;J.at=performance.now();next()}};
 let demo=0;const hearIt=()=>{call([8,12,15,17][demo++%4])};
 $('jt').onclick=hearIt;
 $('cw').onchange=async e=>{S.cfg.who=e.target.value;keep();demo=0;if(ac){await voices();hearIt()}};
